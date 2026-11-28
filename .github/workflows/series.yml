@@ -13,14 +13,14 @@ jobs:
 
     steps:
       - name: Depoyu Çek
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
       - name: Python Kurulumu
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v5
         with:
-          python-version: '3.9'
+          python-version: '3.12'
 
       - name: Kütüphaneleri Yükle
         run: pip install requests
@@ -32,9 +32,12 @@ jobs:
         run: |
           git config --global user.name 'GitHub Action Bot'
           git config --global user.email 'action@github.com'
-          
+
           git add output/
-          git commit -m "Diziler güncellendi" || echo "Değişiklik yok"
-          
-          git pull origin main --rebase --strategy-option=theirs
-          git push origin main
+          if git diff --staged --quiet; then
+            echo "Değişiklik yok"
+          else
+            git commit -m "Diziler güncellendi"
+            git pull origin main --rebase --strategy-option=theirs
+            git push origin main
+          fi
